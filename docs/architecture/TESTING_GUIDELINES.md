@@ -88,6 +88,8 @@ tests/
 - Application-level tests cover complete workflows involving multiple modules.
 - Architecture tests enforce module boundaries and dependency rules.
 
+Module tests are discovered automatically: PHPUnit scans `app/Modules` recursively for `*Test.php` files (see `phpunit.xml`). Adding a new module requires no test-runner configuration — place tests under `app/Modules/{Module}/Tests/` and they run.
+
 Do not duplicate the same test in multiple locations without a specific reason.
 
 ## 4. Types of Tests

@@ -101,7 +101,7 @@ This is a reference structure, not a mandatory folder checklist. A module should
 | `Events/`           | Events published by the module                      |
 | `Jobs/`             | Queued work                                         |
 | `Listeners/`        | Reactions to events                                 |
-| `Contracts/`        | Public interfaces and DTOs exposed to other modules |
+| `Contracts/`        | Public interfaces and DTOs — module data shapes and cross-module contracts |
 | `Http/Controllers/` | HTTP request handling                               |
 | `Http/Requests/`    | Request validation                                  |
 | `Http/Resources/`   | API response formatting                             |

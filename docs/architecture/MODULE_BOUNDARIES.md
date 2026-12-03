@@ -203,6 +203,8 @@ An Action may coordinate:
 - Model changes.
 - Events and other required operations.
 
+Actions accept typed inputs — models, scalars or DTOs — never untyped request arrays. Controllers map validated request data through a DTO (`DTO::fromArray($request->validated())`) so every caller, HTTP or not, uses the same typed contract. Input normalization (case, trimming, coercion) belongs to the DTO; business rules stay in the Action.
+
 Do not create an Action for every trivial Eloquent operation.
 
 Keep controllers focused on HTTP responsibilities. They should delegate business workflows to the owning module.

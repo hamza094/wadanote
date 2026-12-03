@@ -155,6 +155,8 @@ Rules:
 - Use descriptive names.
 - Keep workflows focused.
 - Use dependency injection for required collaborators.
+- Accept typed inputs — models, scalars or DTOs — never untyped request arrays.
+- Keep business invariants in the Action even when a Form Request already validates input shape; the Action must be safe for non-HTTP callers.
 - Use database transactions when the operation requires atomic changes.
 - Keep HTTP-specific responsibilities outside Actions.
 - Do not create an Action for every trivial model operation.
@@ -211,14 +213,17 @@ Controllers handle HTTP responsibilities and delegate business operations to Act
 
 Controllers should not contain complex business logic.
 
-Example:
+Controllers map validated request data into the module's DTO before calling an Action:
 
 ```php
 public function store(
     StoreAgreementRequest $request,
     CreateAgreement $action
 ): RedirectResponse {
-    $agreement = $action->handle($request->validated());
+    $agreement = $action->handle(
+        $request->user(),
+        CreateAgreementData::fromArray($request->validated()),
+    );
 
     return redirect()->route(
         'agreements.show',
@@ -259,6 +264,7 @@ Rules:
 - Keep authorization decisions explicit.
 - Do not rely on frontend validation for backend security.
 - Keep business invariants in the owning module, not only in Form Requests.
+- Form Requests validate input shape only. When calling an Action, map validated data through the module's DTO (`DTO::fromArray($request->validated())`).
 
 ## 8. Dependency Injection
 
@@ -282,9 +288,33 @@ Rules:
 
 ## 9. DTOs and Data Transfer
 
-Use DTOs when structured data needs to cross a module boundary or when a complex operation benefits from a clear typed input/output structure.
+### When to use a DTO
 
-Do not create a DTO for every method, model or request.
+Create a DTO when **any** of these apply:
+
+- An Action or public contract accepts structured input with more than a couple of fields (e.g., `CreateAgreementData`).
+- Data crosses a module boundary — another module must not receive internal Eloquent models.
+- Input needs normalization before use (case folding, trimming, null-if-empty, type coercion).
+- The same data shape is produced or consumed in more than one place (HTTP request, job payload, event).
+
+### When NOT to use a DTO
+
+Do not create a DTO when:
+
+- The input is one or two scalars or an existing model — pass them directly (`AcceptAgreement(Agreement $agreement, User $actor)`).
+- The "DTO" would only rename an array without adding types, normalization or a boundary.
+- It exists solely to mirror a model's attributes one-to-one.
+
+Rule of thumb: a DTO earns its place when it makes an input **typed, normalized or boundary-safe**. If removing it loses nothing, don't create it.
+
+### DTO conventions
+
+- DTOs are `final readonly` classes with typed promoted properties.
+- Provide a static `fromArray(array $data): self` constructor for transforming untrusted input. Normalization (case, trimming, null-if-empty, type coercion) belongs here, not in Actions or controllers.
+- A DTO carries and transforms data only. It must not contain business rules or workflow logic.
+- Place DTOs in the owning module's `Contracts/` directory when they define a module's public data shape.
+- Actions must accept typed inputs — models, scalars or DTOs — never untyped request arrays. Form Requests map validated input through `DTO::fromArray($request->validated())` before calling an Action.
+- Non-HTTP callers (jobs, console commands, other modules) construct the DTO directly, giving every entry point the same typed contract.
 
 Rules:
 

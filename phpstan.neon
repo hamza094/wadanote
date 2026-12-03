@@ -11,3 +11,7 @@ parameters:
         - routes/
 
     level: 7
+
+    excludePaths:
+        analyse:
+            - app/Modules/*/Tests/**
